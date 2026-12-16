@@ -55,18 +55,18 @@ EOT
     data_factory_id       = string
     linked_service_name   = string
     name                  = string
-    parameters            = optional(map(string))
-    null_value            = optional(string)
-    folder                = optional(string)
-    first_row_as_header   = optional(bool)
-    escape_character      = optional(string)
-    encoding              = optional(string)
-    description           = optional(string)
-    compression_level     = optional(string)
-    compression_codec     = optional(string)
-    column_delimiter      = optional(string)
-    annotations           = optional(list(string))
     additional_properties = optional(map(string))
+    annotations           = optional(list(string))
+    column_delimiter      = optional(string)
+    compression_codec     = optional(string)
+    compression_level     = optional(string)
+    description           = optional(string)
+    encoding              = optional(string)
+    escape_character      = optional(string)
+    first_row_as_header   = optional(bool)
+    folder                = optional(string)
+    null_value            = optional(string)
+    parameters            = optional(map(string))
     quote_character       = optional(string)
     row_delimiter         = optional(string)
     azure_blob_fs_location = optional(object({
@@ -111,6 +111,14 @@ EOT
       )
     ])
     error_message = "any of '-' '.', '+', '?', '/', '<', '>', '*', '%', '&', ':', '\\', are not allowed"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.data_factory_dataset_delimited_texts : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.data_factory_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
   }
   validation {
     condition = alltrue([
@@ -222,7 +230,7 @@ EOT
         v.schema_column == null || alltrue([for item in v.schema_column : (item.type == null || (contains(["Byte", "Byte[]", "Boolean", "Date", "DateTime", "DateTimeOffset", "Decimal", "Double", "Guid", "Int16", "Int32", "Int64", "Single", "String", "TimeSpan"], item.type)))])
       )
     ])
-    error_message = "must be one of: Byte, Byte[], Boolean, Date, DateTime, DateTimeOffset, Decimal, Double, Guid, Int16, Int32, Int64, Single, String, TimeSpan"
+    error_message = "must be one of: \"Byte\", \"Byte[]\", \"Boolean\", \"Date\", \"DateTime\", \"DateTimeOffset\", \"Decimal\", \"Double\", \"Guid\", \"Int16\", \"Int32\", \"Int64\", \"Single\", \"String\", \"TimeSpan\""
   }
   validation {
     condition = alltrue([
@@ -238,7 +246,7 @@ EOT
         v.compression_codec == null || (contains(["None", "bzip2", "gzip", "deflate", "ZipDeflate", "TarGzip", "Tar", "snappy", "lz4"], v.compression_codec))
       )
     ])
-    error_message = "must be one of: None, bzip2, gzip, deflate, ZipDeflate, TarGzip, Tar, snappy, lz4"
+    error_message = "must be one of: \"None\", \"bzip2\", \"gzip\", \"deflate\", \"ZipDeflate\", \"TarGzip\", \"Tar\", \"snappy\", \"lz4\""
   }
   validation {
     condition = alltrue([
@@ -246,8 +254,7 @@ EOT
         v.compression_level == null || (contains(["Optimal", "Fastest"], v.compression_level))
       )
     ])
-    error_message = "must be one of: Optimal, Fastest"
+    error_message = "must be one of: \"Optimal\", \"Fastest\""
   }
-  # Note: 2 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
